@@ -14,8 +14,9 @@ internal partial class Piplo {
         await Until(()=>chrome.CoreWebView2!=null&&chrome.CoreWebView2.Source==Home,"trusted shell");
         var folder=Path.Combine(Application.StartupPath,"runtime-fixture");
         Directory.CreateDirectory(folder);
+        rules.Add("tracker.invalid");
         File.WriteAllText(Path.Combine(folder,"index.html"),
-            "<title>Fixture</title><input aria-label='City'><p>Readable page</p><img src='https://ads.doubleclick.net/test.png'>");
+            "<title>Fixture</title><input aria-label='City'><p>Readable page</p><img src='https://tracker.invalid/test.png'>");
         foreach(bool isolated in new[]{false,true}){
             string id=isolated?"isolated":"normal";
             // Reserve a non-routable initial target. Map the actual fixture inside this WebView.
@@ -27,8 +28,12 @@ internal partial class Piplo {
             c.SetVirtualHostNameToFolderMapping("fixture.invalid",folder,CoreWebView2HostResourceAccessKind.Deny);
             const string url="https://fixture.invalid/index.html";
             ProcessRequest(new Request{op="bounds",id=id,on=true,x=5,y=100,w=620,h=320,scale=1});
+            c.NavigationCompleted+=(s,e)=>Console.WriteLine("Navigation "+id+" "+c.Source+" "+e.WebErrorStatus+" "+page.count);
+            c.WebResourceRequested+=(s,e)=>Console.WriteLine("Fixture "+e.Request.Uri+" "+e.ResourceContext);
+            await Task.Delay(300);
             c.Navigate(url);
-            await Until(()=>c.Source==url&&!page.loading&&c.DocumentTitle=="Fixture"&&page.count>0,"navigation and tracker filter");
+            await Until(()=>c.Source==url&&!page.loading&&c.DocumentTitle=="Fixture","fixture navigation "+id);
+            await Until(()=>page.count>0,"tracker filter "+id);
             if(!(await Excerpt(page,url)).Contains("Readable page"))throw new Exception("Capture failed");
             if(await c.ExecuteScriptAsync("localStorage.getItem('site')")!="null"&&isolated)
                 throw new Exception("Cross-profile storage");
