@@ -12,11 +12,33 @@
 <body id="top">
 <header><a class="logo" href="../"><span class="pip"></span>piplo</a><a href="../app/">Open web preview <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></header>
 <div class="page">
-<nav aria-label="Guide sections"><a href="#top">Browser guide</a><a href="#piplo-search">Piplo Search</a><a href="#install-or-update">Install or update</a><a href="#protection">Protection</a><a href="#reading-and-research">Reading and research</a><a href="#spaces-and-privacy">Spaces and privacy</a><a href="#keyboard-shortcuts">Keyboard shortcuts</a><a href="#web-preview">Web preview</a><a href="#build-and-test">Build and test</a><a href="#preview-limits-and-credits">Preview limits and credits</a></nav>
+<nav aria-label="Guide sections"><a href="#top">Browser guide</a><a href="#piplo-0-5-on-main">Piplo 0.5 on main</a><a href="#piplo-search">Piplo Search</a><a href="#install-or-update">Install or update</a><a href="#protection">Protection</a><a href="#reading-and-research">Reading and research</a><a href="#spaces-and-privacy">Spaces and privacy</a><a href="#keyboard-shortcuts">Keyboard shortcuts</a><a href="#web-preview">Web preview</a><a href="#build-and-test">Build and test</a><a href="#preview-limits-and-credits">Preview limits and credits</a></nav>
 <main><h1>Piplo Browser</h1>
-<p>Search inside Piplo, compare two pages and save the sources behind an answer. Built for Windows with vertical tabs, a local notebook and built-in ad and tracker filtering.</p>
+<p>Plan a search in Pilot, save the passages you choose in Memory and compare them in TruthLens. Piplo 0.5 is a Windows evaluation build with reusable flows, isolated tabs and a local activity log.</p>
+<p class="links"><a href="https://github.com/sivasaiboggu/Piplo/actions/workflows/check.yml">Get the latest evaluation build from Actions</a><a href="https://github.com/sivasaiboggu/Piplo/blob/main/VERIFICATION.md">Test results and limitations</a></p>
+<h3>Earlier website preview</h3>
 <p class="links"><a href="https://getpiplo.pages.dev/Piplo-Setup.exe">Download for Windows</a><a href="https://getpiplo.pages.dev/app/">Try the web preview</a><a href="https://getpiplo.pages.dev/SHA256.txt">Installer checksum</a></p>
 <p><strong>Preview 0.4 · 24 December 2026</strong><br>Windows 10 or 11, x64. This evaluation release has a self-signed development signature. Windows may show an unknown publisher warning. Installation and live browsing still need testing on Windows.</p>
+<h2 id="piplo-0-5-on-main">Piplo 0.5 on main</h2>
+<p>The <a href="https://github.com/sivasaiboggu/Piplo/actions/workflows/check.yml">Windows workflow</a> builds the current source. Its x64 evaluation artifact includes an unsigned installer and SHA-256. The separate website download above is still the 0.4 preview. Use a disposable Windows profile with public test content.</p>
+<h3>Pilot</h3>
+<p>Choose the compass and select <strong>Try example</strong>. For a custom plan, enter your steps and select <strong>Preview steps</strong>. Review every destination, search term and permission. <strong>Approve and run</strong> starts only the displayed plan. You can type up to eight steps, one per line. On Windows, <strong>Plan with Ollama</strong> sends only your goal to the configured model to suggest steps. A suggestion must pass the same parser and needs your review. Websites cannot supply a plan through the page bridge.</p>
+<pre><code class="language-text">Search for solar panels
+Save page
+Checkpoint
+Compare solar panels
+</code></pre>
+<p>Search sends the query to Mwmbl and Wikipedia. Save page stores up to five result excerpts, or up to 12,000 characters from a selection or page. <strong>Checkpoint</strong> pauses before the next action. <strong>Compare</strong> examines all saved sources in this space. Use <strong>Pause</strong> between actions or <strong>Stop</strong> to discard pending steps. Stop cannot recall a request already sent. Undo removes a saved item or closes an unchanged tab created by the run. It does not undo network requests or clear website fields.</p>
+<p>On Windows, try <strong>open <a href="https://example.org/">https://example.org/</a></strong>. A changed destination or failed load stops the plan. On an HTTPS test form, <strong>fill city with Pune</strong> targets a single visible, empty field. Other supported labels are Search, Subject, Company and Title. Check the address and text in the separate approval dialog. A site can see edits immediately. Pilot does not press Submit. Use only non-sensitive text. Avoid accounts, payment forms and secrets. Notes and draft values cannot be saved as reusable steps.</p>
+<h3>Memory and TruthLens</h3>
+<p>In <strong>Memory</strong>, save a page, a selected passage, your space notes or a manually entered note. Memory holds up to 100 items per space, subject to browser storage capacity. It does not index your browsing history. Search by words, inspect the original excerpt and follow a citation to its tab or URL. Related sources share terms. A saved excerpt is a snapshot and the live page can change.</p>
+<p>Select sources and open <strong>TruthLens</strong>. Enter a claim or topic to see matching passages, possible numerical or wording differences, and coverage by source host. With no selection this check uses the entire space. Missing matches do not disprove a claim. Similar words, negation and quantities can be misleading. Inspect the quotations and dates.</p>
+<p>On Windows, choose up to six sources to ask a model. Review the prompt and up to 1,900 characters per source. <strong>Ollama</strong> uses the model in Settings. <strong>Gemini</strong> sends the reviewed text to Google using your model ID and API key for one request. Provider fees may apply. The key is removed from the input before review and is not saved in Piplo settings, Memory or the action log. The activity indicator names the provider. Answers are displayed as text. Check citations yourself.</p>
+<h3>Flow Studio</h3>
+<p>Use <strong>Flows → Start recording</strong> and enter addresses or searches in the browser. Click the Recording indicator and finish. Browser redirects, clicks, form data and addresses with query strings or fragments are excluded. Review search terms and paths for private data. Preview a plan, name it and save. Up to 25 routines can be stored per space. Run them manually when needed. With <strong>Save page</strong> in a routine, later runs compare a local fingerprint of the captured excerpts. There is no background polling. The local activity log keeps the latest 100 events per space and can be cleared.</p>
+<h3>Isolation and recovery</h3>
+<p>On Windows, <strong>Privacy → Open isolated tab</strong> uses a new temporary WebView2 profile, strict tracking prevention, HTTPS navigation and tighter restrictions on cross-host frames and web resources. Some canvas exports, hardware hints and graphics extensions are restricted. Isolation can break sites and cannot guarantee anonymity. It separates site storage between tabs. It does not partition every cookie by top-level origin within one tab. Normal tab URLs still appear in history. Enable <strong>Require HTTPS</strong> to apply HTTPS navigation to future visits in the window. InPrivate skips saving browser state.</p>
+<p>Piplo mirrors the latest saved interface state locally for recovery from a damaged primary record. An interface renderer restart reloads the shell. Unsaved form data and running plans are not restored. <strong>Settings → Check for updates</strong> requests the latest stable GitHub release and offers a link for manual review. Nothing installs automatically.</p>
 <h2 id="piplo-search">Piplo Search</h2>
 <p>Type in the address bar or the new tab search field. Results appear <strong>inside your Piplo tab</strong>. Plain searches use Piplo by default, including when upgrading a previous Google configuration. You can select another engine in Settings. Enter a full web address to visit a site directly.</p>
 <table>
@@ -54,7 +76,7 @@
 </ol>
 <pre><code class="language-powershell">Get-FileHash .\Piplo-Setup.exe -Algorithm SHA256
 </code></pre>
-<p>The installer and Piplo.exe carry SHA-256 Authenticode signatures from the same self-signed development certificate. The <a href="https://getpiplo.pages.dev/SIGNER.txt">certificate fingerprint</a> identifies the preview key. These signatures have no publicly trusted publisher verification or trusted timestamp. Do not add the certificate to Windows trust stores. The checksum detects a mismatch but cannot establish publisher identity. For evaluation, use a separate Windows profile and avoid sensitive accounts.</p>
+<p>The 0.4 website installer and Piplo.exe carry SHA-256 Authenticode signatures from the same self-signed development certificate. The <a href="https://getpiplo.pages.dev/SIGNER.txt">certificate fingerprint</a> identifies the preview key. These signatures have no publicly trusted publisher verification or trusted timestamp. Do not add the certificate to Windows trust stores. The checksum detects a mismatch but cannot establish publisher identity. For evaluation, use a separate Windows profile and avoid sensitive accounts.</p>
 <h2 id="protection">Protection</h2>
 <p>Open a website in Piplo for Windows and select the <strong>shield</strong>. The counter resets on navigation. Embedded frames are included in the total. Expand <strong>Blocked hosts</strong> to see up to 40 distinct hosts.</p>
 <table>
@@ -137,7 +159,7 @@
 <p><strong>Windows build</strong> requires the .NET Framework compiler, PowerShell and NSIS 3. Run the command below from the source root. The script verifies the pinned WebView2 SDK 1.0.3537.50 package, builds the x64 host, then writes the installer and checksum under <code>web</code>.</p>
 <pre><code class="language-powershell">.\build.ps1
 </code></pre>
-<p><strong>Signing your own build</strong> is optional. Set the PIPLO_SIGNING_THUMBPRINT environment variable to a code-signing certificate in the current user’s Windows certificate store and PIPLO_TIMESTAMP_URL to your provider’s timestamp URL. The script signs and verifies both executables with the Windows SDK SignTool. Without those settings, local builds remain unsigned. Keep keys and credentials out of the repository.</p>
+<p><strong>Signing your own build</strong> is optional. Set the PIPLO_SIGNING_THUMBPRINT environment variable to a code-signing certificate in the current user’s Windows certificate store and PIPLO_TIMESTAMP_URL to your provider’s timestamp URL. The script signs and verifies both executables with the Windows SDK SignTool. Use the -RequireTrustedSignature switch to make missing signing credentials fatal. Signing checks the timestamp, certificate thumbprint and Windows trust result for both files. Without credentials, ordinary builds remain unsigned. Keep keys and credentials out of the repository.</p>
 <p><strong>Local preview</strong> uses Python 3. Open the loopback address on port 8000 after starting the server.</p>
 <pre><code class="language-sh">python -m http.server 8000 --bind 127.0.0.1 --directory web
 </code></pre>
@@ -145,8 +167,9 @@
 <pre><code class="language-sh">python -m pip install playwright
 python -m playwright install chromium
 python tests/verify.py
+python tests/workbench.py
 </code></pre>
-<p><strong>Release checks</strong> are documented in VERIFICATION.md in the source package. The published installer was cross-compiled with Mono and NSIS. The Windows build script, native network interception, profile isolation and Ollama integration still need a Windows test run.</p>
+<p><strong>Release checks</strong> are documented in VERIFICATION.md in the source package. The 0.4 website installer was cross-compiled with Mono and NSIS. On a clean Windows test machine, run tests/windows.ps1 after build.ps1. The workflow also supports an optional local inference check through manual dispatch. See each run for results.</p>
 <p><strong>Publishing</strong> requires a fresh installer build before uploading the contents of <code>web</code> as the Cloudflare Pages root. To rebuild the guide after editing README.md, run <code>npm ci</code> and <code>npm run docs</code> with Node.js 22 or later. No JavaScript build step is required to serve the published files.</p>
 <h2 id="preview-limits-and-credits">Preview limits and credits</h2>
 <p>This preview denies camera, microphone and location requests. Some login popups and protected video may fail. Piplo has no automatic app updater, extension catalog, cloud sync, publicly trusted signing identity or independent security audit.</p>

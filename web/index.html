@@ -109,7 +109,7 @@
           <canvas aria-hidden="true" id="ice"></canvas>
         </div>
         <div class="caption">
-          <span>Web preview · Search results stay in Piplo.</span
+          <span>Web preview · Try Pilot and Memory.</span
           ><a href="app/" target="_blank" rel="noopener"
             >Expand preview <svg class="diag"><use href="#diagonal" /></svg
           ></a>
@@ -177,6 +177,21 @@
               Check a domain or clean a link. On Windows, open the shield to see
               blocked requests and adjust protection for each site.
             </p>
+          </button>
+          <button data-show="pilot">
+            <span>07</span><strong>Pilot</strong>
+            <i><svg class="diag"><use href="#diagonal" /></svg></i>
+            <p>Turn a search into a short plan. Review each step and decide where Piplo should pause.</p>
+          </button>
+          <button data-show="memory">
+            <span>08</span><strong>Memory</strong>
+            <i><svg class="diag"><use href="#diagonal" /></svg></i>
+            <p>Save a passage and its source. Follow shared words back to the pages you chose to keep.</p>
+          </button>
+          <button data-show="lens">
+            <span>09</span><strong>TruthLens</strong>
+            <i><svg class="diag"><use href="#diagonal" /></svg></i>
+            <p>Check a claim against saved passages and look for numbers or wording that differ.</p>
           </button>
         </div>
       </section>
@@ -262,6 +277,9 @@
               compares two selected tabs. For optional Q&amp;A, install Ollama,
               choose a local model in Settings and ask a question. Piplo sends
               excerpts to the local Ollama endpoint only for that request.
+              In the 0.5 evaluation build, TruthLens also supports Gemini.
+              Sending selected passages to Google requires your own API key and
+              a separate review.
             </p>
           </details>
           <details>

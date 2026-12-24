@@ -43,7 +43,7 @@ const Desk = (() => {
       const timeout=setTimeout(()=>{
         pending.delete(ticket);reject(Error('Request timed out. Check the page.'))
       },['capture','draft'].includes(op)?10000:95000)
-      pending.set(ticket,{resolve,reject,timeout,data})
+      pending.set(ticket,{resolve,reject,timeout,data:{id:data.id,url:data.url}})
       post(op,{...data,ticket})
     })
   }
@@ -103,8 +103,8 @@ const Desk = (() => {
     const focus=rows.find(c=>c.id===center)||rows[0]
     const related=core.rank(rows.filter(c=>c!==focus),focus.title+' '+focus.body.slice(0,350)).slice(0,3)
     if(!related.length)return ''
-    const points=[32,78,124]
-    return '<section class="graph"><b>Related sources</b><small>Choose a source to explore shared words.</small><div class="nodes">'+
+    const points=related.length===1?[78]:related.length===2?[49,107]:[32,78,124]
+    return '<section class="graph"><b>Related sources</b><small>Choose a source to explore shared words.</small><div class="nodes count'+related.length+'">'+
       '<svg aria-hidden="true" viewBox="0 0 300 156" preserveAspectRatio="none">'+related.map((c,i)=>'<path d="M104 78 C153 78 151 '+points[i]+' 199 '+points[i]+'"/>').join('')+'</svg>'+
       btn('center',focus.title,focus.id,'hub')+related.map((r,i)=>btn('center',r.title,r.id,'node n'+i)).join('')+'</div></section>'
   }
@@ -166,7 +166,7 @@ const Desk = (() => {
     return [...new Set(plan.map(s=>notes[s.op]))].join(' · ')
   }
   function render(){
-    return '<div class="lab"><div class="labNav">'+Object.entries(names).map(([k,v])=>btn(k,v,'',k===panel?'selected':'')).join('')+'</div>'+
+    return '<div class="lab'+(run?' running':'')+'"><div class="labNav" role="group" aria-label="Research tools">'+Object.entries(names).map(([k,v])=>btn(k,v,'',k===panel?'selected':'')).join('')+'</div>'+
      '<div class="labHead"><img src="assets/pip.svg" alt=""><div><b>'+esc(space().name)+'</b><small>'+(isPrivate?'Temporary session':'Saved on this device')+' · '+db().clips.length+' sources</small></div></div>'+
      (status?'<div class="labStatus" role="status">'+esc(status)+'</div>':'')+
      ((busy||run)&&panel!=='pilot'?btn('stop','Stop','','danger'):busy?btn('stop','Cancel'):'')+
@@ -245,6 +245,7 @@ const Desk = (() => {
         if(s.op==='note')remember(active(),s.value,'Personal note','')
         if(s.op==='compare') {
           values.claim=s.value
+          choice.clear()
           result=core.compare(db().clips,s.value)
           job.compared=true
         }
@@ -253,7 +254,8 @@ const Desk = (() => {
           const fields=target(active())
           job.inStep=false
           job.pause=true
-          status='Review this field on '+fields.url
+          if(!fields.url.startsWith('https:'))throw Error('Drafts require HTTPS.')
+          status='Paused. Continue to review this field on '+fields.url
           refresh()
           return confirmAction('Insert a draft?',fields.url+'\n'+s.field+' → '+s.value+'\nThis site may read or transmit the value immediately. Piplo will not submit the form.',async()=>{
             if(run!==job)return

@@ -138,6 +138,16 @@ with sync_playwright() as pw:
     fixture.fill('input','')
     fixture.evaluate("document.body.insertAdjacentHTML('beforeend','<input type=password>')")
     assert not fixture.evaluate(draft,fields)
+    for html in ['<fieldset disabled><input aria-label="City"></fieldset>',
+                 '<input aria-label="City" autocomplete="section-a cc-number">',
+                 '<input aria-label="City" name="account_number">',
+                 '<input aria-label="City" autocomplete="email">',
+                 '<input aria-label="City"><input aria-label="City">',
+                 '<input aria-label="City" readonly>']:
+        fixture.set_content(html)
+        assert not fixture.evaluate(draft,fields),html
+    fixture.set_content('<input aria-label="City" autocomplete="shipping address-level2">')
+    assert fixture.evaluate(draft,fields)
     assert not errors,errors
     print('PASS Pilot, Memory, TruthLens, Flow Studio, provider consent, isolation, recovery and private mode')
     b.close()

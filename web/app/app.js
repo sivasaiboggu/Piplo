@@ -590,12 +590,15 @@ function drawer() {
 }
 function confirmAction(title, desc, done) {
   const d = $('#confirm')
+  if (d.open || d.onclose) return notify('Finish the current review first.')
   d.querySelector('h2').textContent = title
   d.querySelector('p').textContent = desc
   d.returnValue = ''
   d.showModal()
   layout()
   d.onclose = () => {
+    d.onclose = null
+    d.querySelector('p').textContent = ''
     layout()
     if (d.returnValue === 'yes') done()
   }
@@ -722,7 +725,7 @@ function run(action, id = '') {
     case 'deleteSpace':
       return confirmAction(
         'Remove ' + state.spaces[id].name + '?',
-        'Its open tabs, tasks and notes will be deleted.',
+        'Its tabs, tasks, notes, saved sources, flows and action log will be deleted.',
         () => {
           state.spaces[id].tabs.forEach((x) => {
             live.delete(x.id)
@@ -1164,7 +1167,7 @@ if (!host && parent !== window)
     if (
       e.origin !== location.origin ||
       e.source !== parent ||
-      !['spaces', 'split', 'notes', 'timer', 'privacy', 'brief'].includes(
+      !['spaces', 'split', 'notes', 'timer', 'privacy', 'brief', 'pilot', 'memory', 'lens'].includes(
         e.data?.tour,
       )
     )

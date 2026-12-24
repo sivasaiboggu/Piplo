@@ -20,6 +20,11 @@ jobs:
       - name: Build pinned SDK and x64 installer
         shell: powershell
         run: ./build.ps1
+      - name: Install, verify, launch and uninstall on a fresh runner
+        shell: powershell
+        env:
+          PIPLO_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: ./tests/installer.ps1
       - name: Exercise actual WebView2 and all filter rules
         shell: powershell
         run: ./tests/windows.ps1

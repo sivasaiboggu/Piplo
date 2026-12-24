@@ -75,10 +75,12 @@ def test():
   page.wait_for_timeout(1300)
   page.locator('.flight .pip').click()
   assert page.evaluate("document.querySelector('.flight .pip svg').getAnimations().some(a=>a.playState==='running'&&a.effect.getTiming().duration===760)")
-  for k in ['notes','spaces','timer','privacy','brief','split']:
+  for k in ['notes','spaces','timer','privacy','brief','pilot','memory','lens','split']:
    page.evaluate("(key)=>document.querySelector('[data-show='+key+']').click()",k)
    page.wait_for_timeout(150)
    assert page.frames[1].locator('.split article' if k=='split' else '#drawer h2').count()
+   if k in ('pilot','memory','lens'):
+    assert page.frames[1].locator('.labNav .selected').get_attribute('data-lab')==k
   page.evaluate('scrollTo({top:0,behavior:"instant"})')
   with page.expect_download() as data:
    page.locator('.cta').first.click()

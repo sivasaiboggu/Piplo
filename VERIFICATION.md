@@ -1,4 +1,20 @@
-# Piplo 0.4 verification
+# Piplo 0.5 evaluation
+
+[Windows run for 0274ac2](https://github.com/sivasaiboggu/Piplo/actions/runs/51614008326) passed on a GitHub-hosted Windows runner. Check the [workflow history](https://github.com/sivasaiboggu/Piplo/actions/workflows/check.yml) for subsequent revisions and their separate evaluation artifacts.
+
+- The .NET Framework host and NSIS x64 setup built successfully. CI checked the installer checksum and compared the browser download with the build output.
+- HostChecks exercised all 103,306 domain rules, first-party exceptions, message decoding and URL policy.
+- RuntimeChecks drove the actual WebView2 controls with a controlled site. It checked the disabled website bridge, request blocking, text capture, ordinary and isolated profile storage, draft review before filling City, and the contents of a downloaded file.
+- A real Ollama server running smollm2:135m received a fixture through the browser Research interface and returned a nonempty answer. This is a transport and inference check. It does not measure answer quality, planning accuracy or correctness of citations.
+- Chromium automation tested the landing page, tour, reduced motion, touch and browser workflows. Pilot, Memory, TruthLens and Flows used fixed search results and simulated native messages to exercise permission decisions, stale documents, provider selection, cancellation, recovery and private storage. Gemini traffic was simulated. No Google key is required by CI.
+
+On subsequent pushes CI also installs the built package on the disposable runner, compares its contents against the inputs, launches and closes the browser and checks removal of application files, shortcuts and the uninstall entry. The installer test refuses to run outside hosted CI. Trigger the workflow manually to include live local inference. Ordinary pushes skip the model download unless a main commit includes `[test-ollama]`.
+
+## Before a trusted release
+
+The CI installer is unsigned. A publisher certificate, trusted timestamp, clean Windows 10 and 11 hardware checks, upgrade and rollback testing, independent security review and live testing of any cloud provider are still outstanding. Check display scaling, crash recovery, permissions, isolation, network behavior, site compatibility and private session cleanup before using sensitive accounts. Third-party requests and fingerprinting have multiple channels. The fixtures only cover specified features.
+
+# Historical Piplo 0.4 verification
 
 ## Release package
 
