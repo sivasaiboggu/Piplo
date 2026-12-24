@@ -38,10 +38,24 @@ const initial = () => ({
 })
 let state, recovered=false
 function validState(x){
-  return Array.isArray(x?.spaces) && Number.isInteger(x.space) && !!x.spaces[x.space] &&
-    ['history','closed','bookmarks'].every(k=>Array.isArray(x[k])) &&
-    x.spaces.every(s=>Array.isArray(s?.tabs)&&s.tabs.some(t=>t.id===s.current)&&
-      Array.isArray(s.tasks)&&s.tabs.every(t=>/^[a-f0-9-]{36}$/i.test(t.id)&&(!t.url||resultUrl(t.url))))
+  // The search-result length limit must never discard a legitimate session.
+  const address=value=>{
+    try{
+      const u=new URL(value)
+      return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password
+    }catch{return false}
+  }
+  const text=v=>typeof v==='string'
+  const validTab=t=>/^[a-f0-9-]{36}$/i.test(t?.id)&&text(t.title)&&(t.url===''||address(t.url))
+  const validList=(list,test)=>Array.isArray(list)&&list.every(test)
+  const workspace=w=>w===undefined||(
+    validList(w?.clips,c=>text(c?.id)&&text(c.tab)&&text(c.body)&&text(c.title)&&(c.url===''||address(c.url)))&&
+    validList(w.flows,f=>text(f?.id)&&text(f.name)&&text(f.text))&&
+    validList(w.log,e=>text(e?.message)))
+  return Array.isArray(x?.spaces)&&Number.isInteger(x.space)&&!!x.spaces[x.space]&&
+    ['history','bookmarks'].every(k=>validList(x[k],entry=>address(entry?.url)))&&
+    validList(x.closed,validTab)&&x.spaces.every(s=>text(s?.name)&&text(s.note)&&
+      validList(s.tabs,validTab)&&s.tabs.some(t=>t.id===s.current)&&Array.isArray(s.tasks)&&workspace(s.work))
 }
 if(!isPrivate)for(const key of ['piplo-1','piplo-recovery']){
   try{
@@ -104,7 +118,12 @@ function save() {
   if (isPrivate) return
   try {
     const snapshot=JSON.stringify(state)
-    localStorage.setItem('piplo-1',snapshot)
+    try{localStorage.setItem('piplo-1',snapshot)}
+    catch{
+      // Prefer retaining current edits over keeping two stale copies at quota.
+      localStorage.removeItem('piplo-recovery')
+      localStorage.setItem('piplo-1',snapshot)
+    }
     // Mirror only the current snapshot. Deletions must not survive in a backup.
     try{localStorage.setItem('piplo-recovery',snapshot)}
     catch{localStorage.removeItem('piplo-recovery')}
@@ -133,7 +152,7 @@ function toUrl(raw) {
   } catch {}
   return ''
 }
-function openUrl(value, t = active()) {
+function openUrl(value, t = active(), pilot = false) {
   let url = toUrl(value)
   if((state.httpsOnly||t.isolated) && url.startsWith('http:')) url='https:'+url.slice(5)
   if (!url) return notify('Enter a search or a valid HTTP or HTTPS address.')
@@ -164,7 +183,7 @@ function openUrl(value, t = active()) {
   runtime(t).draft = ''
   if (host) {
     live.add(t.id)
-    post('navigate', { id: t.id, url, isolated:!!t.isolated, httpsOnly:!!state.httpsOnly })
+    post('navigate', { id: t.id, url, pilot, isolated:!!t.isolated, httpsOnly:!!state.httpsOnly })
   } else record(t)
   draw()
 }
@@ -184,7 +203,7 @@ function choose(id) {
   if (panel === 'split' || panel === 'brief' || innerWidth < 700) panel = ''
   draw()
 }
-function addTab(url = '', along = false, restore = null) {
+function addTab(url = '', along = false, restore = null, pilot = false) {
   const prev = active(),
     t = restore || blank()
   tabs().push(t)
@@ -193,7 +212,7 @@ function addTab(url = '', along = false, restore = null) {
   space().current = t.id
   if (innerWidth < 900) menu = false
   if (!along || panel === 'split') panel = ''
-  if (url) openUrl(url, t)
+  if (url) openUrl(url, t, pilot)
   else {
     draw()
     focusAddress()
@@ -951,9 +970,11 @@ function keypress(k, shift) {
       focusAddress()
       break
     case 'w':
+      Desk.guard()
       closeTab(active().id)
       break
     case 'tab':
+      Desk.guard()
       choose(
         tabs()[
           (tabs().indexOf(active()) + (shift ? -1 : 1) + tabs().length) %

@@ -28,7 +28,7 @@ Compare solar panels
 
 Search sends the query to Mwmbl and Wikipedia. Save page stores up to five result excerpts, or up to 12,000 characters from a selection or page. **Checkpoint** pauses before the next action. **Compare** examines all saved sources in this space. Use **Pause** between actions or **Stop** to discard pending steps. Stop cannot recall a request already sent. Undo removes a saved item or closes an unchanged tab created by the run. It does not undo network requests or clear website fields.
 
-On Windows, try **open https://example.org/**. A changed destination or failed load stops the plan. On an HTTPS test form, **fill city with Pune** targets a single visible, empty field. Other supported labels are Search, Subject, Company and Title. Check the address and text in the separate approval dialog. A site can see edits immediately. Pilot does not press Submit. Use only non-sensitive text. Avoid accounts, payment forms and secrets. Notes and draft values cannot be saved as reusable steps.
+On Windows, try **open https://example.org/**. While a plan runs, its new website tabs block top-level redirects to other addresses, pop-ups and downloads. A changed destination or failed load stops the plan. On an HTTPS test form, **fill city with Pune** targets a single visible, empty field. Other supported labels are Search, Subject, Company and Title. Check the address and text in the separate approval dialog. A site can see edits immediately. Pilot does not press Submit. Use only non-sensitive text. Avoid accounts, payment forms and secrets. Notes and draft values cannot be saved as reusable steps.
 
 ### Memory and TruthLens
 

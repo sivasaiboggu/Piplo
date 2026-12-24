@@ -37,6 +37,23 @@ internal partial class Piplo {
             if(!(await Excerpt(page,url)).Contains("Readable page"))throw new Exception("Capture failed");
             if(await c.ExecuteScriptAsync("localStorage.getItem('site')")!="null"&&isolated)
                 throw new Exception("Cross-profile storage");
+            if(isolated){
+                if(await c.ExecuteScriptAsync("document.cookie.includes('piplo_fixture=normal')")!="false")
+                    throw new Exception("Cross-profile cookie");
+                if(await c.ExecuteScriptAsync("navigator.hardwareConcurrency===undefined && HTMLCanvasElement.prototype.toDataURL===undefined")!="true")
+                    throw new Exception("Isolation script missing");
+            }else{
+                if(await c.ExecuteScriptAsync("document.cookie='piplo_fixture=normal; Secure; SameSite=Lax'; document.cookie.includes('piplo_fixture=normal')")!="true")
+                    throw new Exception("Cookie fixture unavailable");
+                bool blocked=false;
+                page.pilotUrl=url;
+                c.NavigationStarting+=(s,e)=>{if(e.Uri==url+"?redirect")blocked=e.Cancel;};
+                c.Navigate(url+"?redirect");
+                await Until(()=>blocked,"unapproved Pilot navigation to be cancelled");
+                if(c.Source!=url)throw new Exception("Destination changed");
+                ProcessRequest(new Request{op="releasePilot",id=id});
+                if(page.pilotUrl!=null)throw new Exception("Pilot lock still held");
+            }
             await c.ExecuteScriptAsync("localStorage.setItem('site','normal')");
             // Drive the installed shell and its real message bridge, including
             // the modal that temporarily hides the underlying page control.

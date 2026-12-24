@@ -72,6 +72,9 @@ const Desk = (() => {
     if(panel!==key){panel=key;draw()}
     else refresh()
   }
+  function release(job){
+    for(const id of job.opened)post('releasePilot',{id})
+  }
   function stop(){
     generation++
     if(run){
@@ -80,6 +83,7 @@ const Desk = (() => {
         runtime(tab).find?.abort.abort()
         if(host&&runtime(tab).loading)post('stop',{id:tab.id})
       }
+      release(run)
       log('Stopped at step '+(run.index+1))
     }
     for(const task of pending.values()){clearTimeout(task.timeout);task.reject(Error('Cancelled'))}
@@ -90,7 +94,7 @@ const Desk = (() => {
   function remember(t,body,title=t.title,url=t.url){
     if(!body.trim())throw Error('Nothing to save.')
     if(db().clips.length>=100)throw Error('Remove an older item first. This space holds 100 clips.')
-    const row={id:uid(),tab:t.id,origin:t.title,title,url:resultUrl(url),body:body.slice(0,12000),time:Date.now()}
+    const row={id:uid(),tab:t.id,origin:t.title,title,url:url?toUrl(url):'',body:body.slice(0,12000),time:Date.now()}
     db().clips.unshift(row)
     if(run)undo.push({clip:row.id})
     log('Saved a source')
@@ -203,6 +207,8 @@ const Desk = (() => {
     }
   }
   function check(job){
+    if(job.opened.some(id=>!lookup(id)||runtime(lookup(id)).error))
+      throw Error('A Pilot tab closed or was blocked. Inspect the destination.')
     if(job!==run||job.space!==space()||job.tab!==active()||job.url!==active().url||job.revision!==runtime(active()).revision)
       throw Error('Tab or document changed. Review the plan again.')
   }
@@ -210,8 +216,9 @@ const Desk = (() => {
   async function navigate(job,s){
     if(s.op==='open'&&!host)throw Error('Website navigation needs Piplo for Windows.')
     const url=s.op==='search'?searchBase+encodeURIComponent(s.value):s.value
-    addTab(url)
+    addTab(url,false,null,s.op==='open')
     const t=active(),r=runtime(t)
+    if(s.op==='open')job.opened.push(t.id)
     job.waiting=t.id
     undo.push({tab:t.id,url})
     panel='pilot';draw()
@@ -289,6 +296,7 @@ const Desk = (() => {
         }else flow.change='Completed'
         flow.checked=Date.now()
       }
+      release(job)
       run=null;status='Completed '+plan.length+' steps.'
       log('Finished plan')
       if(job.compared)show('lens')
@@ -297,6 +305,7 @@ const Desk = (() => {
   }
   function fail(job,e){
     if(run!==job)return
+    release(job)
     log('Stopped at step '+(job.index+1))
     run=null;status=e.message;refresh()
   }
@@ -313,6 +322,8 @@ const Desk = (() => {
   function preview(text,goal=null){
     plan=[];flowId=''
     const actions=core.parse(text,goal)
+    if(actions.some(s=>s.op==='open'&&searchTerm(s.value)))
+      throw Error('Use a search step to review which providers receive the query.')
     values.plan=text;plan=actions
     status='Review all '+plan.length+' steps before starting.'
   }
@@ -366,7 +377,7 @@ const Desk = (() => {
           if(!plan.length)return
           undo=[]
           log('Approved '+plan.map(s=>s.op).join(' → '))
-          run={index:0,space:space(),...bind(active())}
+          run={index:0,opened:[],space:space(),...bind(active())}
           return advance(run)
         }
         case 'undo':{

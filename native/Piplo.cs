@@ -102,7 +102,7 @@ internal partial class Piplo : Form {
     CoreWebView2Environment web;
     sealed class Page {
         public WebView2 view = new WebView2 { Visible = false };
-        public string wanted,site="";
+        public string wanted,pilotUrl,site="";
         public int count,frames;
         public bool scheduled;
         public HashSet<string> domains=new HashSet<string>();
@@ -115,7 +115,7 @@ internal partial class Piplo : Form {
     public class Request {
         public string op, id, url, model, prompt, second, secondUrl, ticket, excerpts;
         public double x,y,w,h,scale;
-        public bool on,strict,isolated,approved,httpsOnly;
+        public bool on,strict,isolated,approved,httpsOnly,pilot;
         public string key,field,value;
         public int revision;
     }
@@ -185,8 +185,8 @@ internal partial class Piplo : Form {
         var c=p.core;
         Send(new {type,id,revision=p.revision,url=c.Source,title=c.DocumentTitle,back=c.CanGoBack,next=c.CanGoForward,muted=c.IsMuted});
     }
-    async void Open(string id, string url,bool isolated,bool httpsOnly=false){
-        var p=new Page{wanted=url,isolated=isolated,httpsOnly=httpsOnly};
+    async void Open(string id, string url,bool isolated,bool httpsOnly=false,bool pilot=false){
+        var p=new Page{wanted=url,isolated=isolated,httpsOnly=httpsOnly,pilotUrl=pilot?url:null};
         pages[id]=p;
         Controls.Add(p.view);
         try{
@@ -230,6 +230,12 @@ internal partial class Piplo : Form {
             };
             c.DOMContentLoaded+=(s,e)=>HideSlots(p);
             c.NavigationStarting+=(s,e)=>{
+                // Reject top-level redirects before following a different URL.
+                if(p.pilotUrl!=null&&e.Uri!=p.pilotUrl){
+                    e.Cancel=true;
+                    Send(new {type="failed",id,reason="Pilot blocked a different destination. Review the address."});
+                    return;
+                }
                 if(!Safe(e.Uri)||((p.isolated||p.httpsOnly)&&!Https(e.Uri))){e.Cancel=true; Send(new {type="blocked",id});return;}
                 p.loading=true;p.revision++;p.navigation=e.NavigationId;
                 p.site=new Uri(e.Uri).IdnHost.TrimEnd('.');
@@ -251,10 +257,15 @@ internal partial class Piplo : Form {
             };
             c.NewWindowRequested+=(s,e)=>{
                 e.Handled=true;
-                if(e.IsUserInitiated&&Safe(e.Uri)&&!p.isolated)Send(new {type="new",url=e.Uri,id});
+                if(e.IsUserInitiated&&Safe(e.Uri)&&!p.isolated&&p.pilotUrl==null)Send(new {type="new",url=e.Uri,id});
             };
             c.PermissionRequested+=(s,e)=>{e.State=CoreWebView2PermissionState.Deny;};
             c.DownloadStarting+=(s,e)=>{
+                if(p.pilotUrl!=null){
+                    e.Cancel=true;
+                    Send(new {type="failed",id,reason="Pilot cannot download files. Review the site manually."});
+                    return;
+                }
                 var d=e.DownloadOperation;
                 string filename=Path.GetFileName(d.ResultFilePath);
                 Send(new {type="download",message="Download requested · "+filename});
@@ -299,13 +310,23 @@ internal partial class Piplo : Form {
         }
         Page p;
         if(a.op=="navigate"&&Safe(a.url)){
-            if(!pages.TryGetValue(a.id,out p)){Open(a.id,a.url,a.isolated,a.httpsOnly);return;}
+            if(!pages.TryGetValue(a.id,out p)){Open(a.id,a.url,a.isolated,a.httpsOnly,a.pilot);return;}
             p.wanted=a.url;
             if(p.ready)p.core.Navigate(a.url);
             return;
         }
         if(!pages.TryGetValue(a.id,out p))return;
         switch(a.op){
+            case "releasePilot":
+                if(p.pilotUrl==null)return;
+                if(!p.ready){
+                    pages.Remove(a.id);p.view.Dispose();
+                    Send(new {type="failed",id=a.id,reason="Pilot stopped before opening the page."});
+                }else{
+                    if(p.loading)p.core.Stop();
+                    p.pilotUrl=null;
+                }
+                return;
             case "filter":
                 if(p.site==""||p.site!=a.url)return;
                 if(a.on)exceptions.Remove(p.site);else exceptions.Add(p.site);

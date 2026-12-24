@@ -8,7 +8,7 @@
 - A real Ollama server running smollm2:135m received a fixture through the browser Research interface and returned a nonempty answer. This is a transport and inference check. It does not measure answer quality, planning accuracy or correctness of citations.
 - Chromium automation tested the landing page, tour, reduced motion, touch and browser workflows. Pilot, Memory, TruthLens and Flows used fixed search results and simulated native messages to exercise permission decisions, stale documents, provider selection, cancellation, recovery and private storage. Gemini traffic was simulated. No Google key is required by CI.
 
-On subsequent pushes CI also installs the built package on the disposable runner, compares its contents against the inputs, launches and closes the browser and checks removal of application files, shortcuts and the uninstall entry. The installer test refuses to run outside hosted CI. Trigger the workflow manually to include live local inference. Ordinary pushes skip the model download unless a main commit includes `[test-ollama]`.
+[Windows run for d98ab00](https://github.com/sivasaiboggu/Piplo/actions/runs/51614986493) passed the full suite with live inference and the additional installer check. CI installs the built package on the disposable runner, compares its contents against the inputs, launches and closes the browser and checks removal of application files, shortcuts and the uninstall entry. The installer test refuses to run outside hosted CI. Trigger the workflow manually to include live local inference. Ordinary pushes skip the model download unless a main commit includes `[test-ollama]`.
 
 ## Before a trusted release
 
