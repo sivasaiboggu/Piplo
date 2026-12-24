@@ -113,6 +113,11 @@ function privacyPanel(t) {
       'Open private window',
       'row',
     )
+  if(host)out+='<label class="pick secureOnly"><input type="checkbox" id="httpsOnly" '+(state.httpsOnly?'checked':'')+'>Require HTTPS for future page visits</label>'
+  if(host && t.url&&!searchTerm(t.url)){
+    out+='<section class="labBox"><strong>'+(t.isolated?'Isolated tab':'Privacy firewall')+'</strong><p>Isolated tabs use a fresh private profile, HTTPS, strict tracking prevention and fewer fingerprinting APIs. Cross-host web resources and frames are restricted. Some sites may break. History remains in normal windows.</p>'+
+      (t.isolated?'Protection stays active even if list filtering is paused.':act('isolate','shield-check','Open isolated tab','Open isolated tab','dark'))+'</section>'
+  }
   return (
     out +
     `<section class="cleaner"><h3>Test a domain</h3><p>Check the bundled list without visiting a site.</p>

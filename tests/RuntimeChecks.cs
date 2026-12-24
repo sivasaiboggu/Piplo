@@ -38,10 +38,36 @@ internal partial class Piplo {
             if(await c.ExecuteScriptAsync("localStorage.getItem('site')")!="null"&&isolated)
                 throw new Exception("Cross-profile storage");
             await c.ExecuteScriptAsync("localStorage.setItem('site','normal')");
-            var draft=new Request{op="draft",id=id,revision=page.revision,url=url,field="city",value="Pune",approved=true};
-            ProcessRequest(draft);
-            await Task.Delay(350);
-            if(await c.ExecuteScriptAsync("document.querySelector('input').value")!="\"Pune\"")throw new Exception("Draft not inserted");
+            // Drive the installed shell and its real message bridge, including
+            // the modal that temporarily hides the underlying page control.
+            var shell=chrome.CoreWebView2;
+            var setup="(()=>{const t=active();live.delete(t.id);t.id='"+id+"';space().current=t.id;"+
+                "t.url='"+url+"';live.add(t.id);Object.assign(runtime(t),{loading:false,revision:"+page.revision+"});"+
+                "panel='pilot';draw();const input=document.querySelector('[data-entry=plan]');"+
+                "input.value='fill city with Pune';input.dispatchEvent(new Event('input',{bubbles:true}));"+
+                "document.querySelector('[data-lab=preview]').click();document.querySelector('[data-lab=start]').click();"+
+                "return document.querySelector('#confirm').open})()";
+            if(await shell.ExecuteScriptAsync(setup)!="true")throw new Exception("Missing Pilot review");
+            if(await c.ExecuteScriptAsync("document.querySelector('input').value.length")!="0")throw new Exception("Draft before approval");
+            await shell.ExecuteScriptAsync("document.querySelector('#confirm [value=yes]').click()");
+            for(int i=0;i<50;i++){
+                if(await c.ExecuteScriptAsync("document.querySelector('input').value==='Pune'")=="true")break;
+                await Task.Delay(100);
+            }
+            if(await c.ExecuteScriptAsync("document.querySelector('input').value==='Pune'")!="true"){
+                Console.WriteLine(await shell.ExecuteScriptAsync("document.querySelector('.labStatus')?.textContent"));
+                throw new Exception("Draft not inserted");
+            }
+            if(!isolated&&Environment.GetEnvironmentVariable("PIPLO_TEST_OLLAMA")=="1"){
+                await shell.ExecuteScriptAsync("state.model='smollm2:135m'; startBrief(active(),true,'What two words appear on this page?')");
+                for(int i=0;i<950;i++){
+                    if(await shell.ExecuteScriptAsync("!session(active()).pending")=="true")break;
+                    await Task.Delay(100);
+                }
+                if(await shell.ExecuteScriptAsync("!session(active()).pending && !!session(active()).body && !session(active()).body.startsWith('Check that Ollama')")!="true")
+                    throw new Exception("No local model answer");
+                Console.WriteLine("PASS installed shell to Ollama and back with fixture excerpt");
+            }
             if(!isolated){
                 string output=Path.Combine(folder,"sample.txt");
                 if(File.Exists(output))File.Delete(output);

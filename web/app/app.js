@@ -3,7 +3,11 @@ const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)]
 const host = location.hostname === 'piplo.invalid' && window.chrome?.webview
 const isPrivate = !!host && location.search === '?private=1'
-const post = (op, data = {}) => host && host.postMessage({ op, ...data })
+const post = (op, data = {}) => {
+  if (!host) return
+  Desk.track(op,data)
+  host.postMessage({ op, ...data })
+}
 const uid = () => crypto.randomUUID()
 const esc = (x) =>
   String(x ?? '').replace(
@@ -32,11 +36,20 @@ const initial = () => ({
   end: 0,
   closed: [],
 })
-let state
-try {
-  if (!isPrivate) state = JSON.parse(localStorage.getItem('piplo-1'))
-} catch {}
-if (!state?.spaces?.length) state = initial()
+let state, recovered=false
+function validState(x){
+  return Array.isArray(x?.spaces) && Number.isInteger(x.space) && !!x.spaces[x.space] &&
+    ['history','closed','bookmarks'].every(k=>Array.isArray(x[k])) &&
+    x.spaces.every(s=>Array.isArray(s?.tabs)&&s.tabs.some(t=>t.id===s.current)&&
+      Array.isArray(s.tasks)&&s.tabs.every(t=>/^[a-f0-9-]{36}$/i.test(t.id)&&(!t.url||resultUrl(t.url))))
+}
+if(!isPrivate)for(const key of ['piplo-1','piplo-recovery']){
+  try{
+    const data=JSON.parse(localStorage.getItem(key))
+    if(validState(data)){state=data;recovered=key==='piplo-recovery';break}
+  }catch{}
+}
+if(!state)state=initial()
 const space = () => state.spaces[state.space],
   tabs = () => space().tabs,
   active = () => tabs().find((t) => t.id === space().current),
@@ -54,6 +67,7 @@ const engines = {
   Bing: 'https://www.bing.com/search?q=',
 }
 const panels = {
+  ...Desk.names,
   tasks: 'Today',
   notes: 'Notes',
   history: 'History',
@@ -89,7 +103,11 @@ function notify(str) {
 function save() {
   if (isPrivate) return
   try {
-    localStorage.setItem('piplo-1', JSON.stringify(state))
+    const snapshot=JSON.stringify(state)
+    localStorage.setItem('piplo-1',snapshot)
+    // Mirror only the current snapshot. Deletions must not survive in a backup.
+    try{localStorage.setItem('piplo-recovery',snapshot)}
+    catch{localStorage.removeItem('piplo-recovery')}
   } catch {
     notify('Storage unavailable. Changes will last until you leave.')
   }
@@ -116,7 +134,8 @@ function toUrl(raw) {
   return ''
 }
 function openUrl(value, t = active()) {
-  const url = toUrl(value)
+  let url = toUrl(value)
+  if((state.httpsOnly||t.isolated) && url.startsWith('http:')) url='https:'+url.slice(5)
   if (!url) return notify('Enter a search or a valid HTTP or HTTPS address.')
   const r = runtime(t)
   r.find?.abort.abort()
@@ -145,7 +164,7 @@ function openUrl(value, t = active()) {
   runtime(t).draft = ''
   if (host) {
     live.add(t.id)
-    post('navigate', { id: t.id, url })
+    post('navigate', { id: t.id, url, isolated:!!t.isolated, httpsOnly:!!state.httpsOnly })
   } else record(t)
   draw()
 }
@@ -224,11 +243,11 @@ function sidebar() {
      (
        t,
      ) => `<div class="tab ${t === active() ? 'on' : t.id === split ? 'pair' : ''}">
- ${act('tab', t.pin ? 'pin' : t.url ? 'globe' : 'house', t.title, '<span>' + esc(t.title) + '</span>', 'row', t.id)}
+ ${act('tab', t.isolated ? 'shield-check' : t.pin ? 'pin' : t.url ? 'globe' : 'house', t.title, '<span>' + esc(t.title) + '</span>', 'row', t.id)}
  ${act('close', 'x', 'Close ' + t.title, '', 'cross', t.id)}</div>`,
    )
    .join('')}</div>
- <div class="tools">${act('saved', 'bookmark', 'Bookmarks', 'Bookmarks', 'row')}${act('history', 'history', 'History', 'History', 'row')}${act('downloads', 'download', 'Downloads', 'Downloads', 'row')}</div>
+ <div class="tools">${act('pilot','compass','Open Pilot','Pilot','row launchPilot')}${act('memory','book-open','Memory','Memory','row')}${act('saved', 'bookmark', 'Bookmarks', 'Bookmarks', 'row')}${act('history', 'history', 'History', 'History', 'row')}${act('downloads', 'download', 'Downloads', 'Downloads', 'row')}</div>
  <div class="bottom">${act('settings', 'settings', 'Settings')}${act('shortcuts', 'layout-grid', 'Keyboard shortcuts')}${act('theme', state.theme === 'Day' ? 'moon' : 'sun', 'Switch theme')}</div>`
 }
 function bar() {
@@ -246,7 +265,8 @@ function bar() {
  ${act('privacy', r.filter?.enabled === false ? 'shield-alert' : 'shield-check', 'Privacy', r.filter?.count ? '<span class="badge">' + r.filter.count + '</span>' : '', panel === 'privacy' || r.filter?.count ? 'lit' : '')}
  ${act('split', 'columns-2', split ? 'Exit split view' : 'Split view', '', split ? 'lit' : '')}
  ${act('notes', 'notebook-pen', 'Notes', '', panel === 'notes' ? 'lit' : '')}
- ${act('brief', 'feather', 'Research', '', panel === 'brief' ? 'lit' : '')}`
+ ${act('brief', 'feather', 'Research', '', panel === 'brief' ? 'lit' : '')}
+ ${act('pilot','compass','Pilot workspace','',Desk.available()?'lit':'')}`
   $('[data-do=back]').disabled = !r.back
   $('[data-do=next]').disabled = !r.next
   $('[data-do=reload]')?.toggleAttribute('disabled', !t.url)
@@ -289,7 +309,7 @@ function page(t) {
   if (!live.has(t.id)) {
     runtime(t).loading = true
     live.add(t.id)
-    post('navigate', { id: t.id, url: t.url })
+    post('navigate', { id: t.id, url: t.url, isolated:!!t.isolated, httpsOnly:!!state.httpsOnly })
   }
   return '<div class="surface"></div>'
 }
@@ -312,6 +332,7 @@ function layout() {
 }
 const ro = new ResizeObserver(layout)
 function draw() {
+  Desk.indicator()
   save()
   const hadFocus = document.activeElement?.closest('[data-do]:focus-visible')
   const prevScroll = $('.tabs')?.scrollTop || 0
@@ -393,6 +414,7 @@ const opt = (list, v) =>
     .map((x) => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`)
     .join('')
 function body() {
+  if(Desk.available())return Desk.render()
   const t = active(),
     s = space()
   switch (panel) {
@@ -509,7 +531,8 @@ function body() {
  ${host && t.url ? act('mute', runtime(t).muted ? 'volume-2' : 'volume-x', 'Toggle audio', runtime(t).muted ? 'Unmute tab' : 'Mute tab', 'row') : ''}
  ${host ? `<label>Ollama model<input id="model" value="${esc(state.model)}" placeholder="Your installed model" maxlength="96"></label><p>Optional. Use an installed local model on 127.0.0.1:11434. Leave blank to disable Q&A. Only use models you trust with page text.</p>${act('clearData', 'trash-2', 'Clear website data', 'Clear website data', 'row')}` : ''}
  ${act('shortcuts', 'layout-grid', 'Keyboard shortcuts', 'Keyboard shortcuts', 'row')}
- <p>Piplo 0.3 · ${host ? 'Windows preview' : 'Web preview'}<br>${isPrivate ? 'Window data is temporary.' : 'Tabs and notes are stored on this device.'}</p>`
+ ${host?act('updates','rotate-cw','Check for updates','Check for updates','row'):''}
+ <p>Piplo 0.5 · ${host ? 'Windows preview' : 'Web preview'}<br>${isPrivate ? 'Window data is temporary.' : 'Tabs and notes are stored on this device.'}</p>`
     case 'shortcuts':
       return (
         (host
@@ -538,6 +561,7 @@ function body() {
 }
 function drawer() {
   const el = $('#drawer')
+  el.classList.toggle('work', Desk.available())
   if (!panel) {
     el.innerHTML = ''
     lastPanel = ''
@@ -572,8 +596,8 @@ function confirmAction(title, desc, done) {
   d.showModal()
   layout()
   d.onclose = () => {
-    if (d.returnValue === 'yes') done()
     layout()
+    if (d.returnValue === 'yes') done()
   }
 }
 function tick() {
@@ -596,6 +620,19 @@ function tick() {
   )
 }
 function run(action, id = '') {
+  if (action==='activity'){
+    panel=Desk.recording()?'flows':'pilot'
+    draw()
+    return
+  }
+  if(action==='updates')return Desk.update()
+  if(action==='isolate'&&host){
+    const url=active().url
+    if(!url||searchTerm(url))return notify('Open a website first.')
+    return confirmAction('Open in an isolated tab?', 'This opens the address over HTTPS in a new temporary website profile. Some embedded services may stop working. The URL is still saved in normal tab history.',()=>addTab(url,false,{...blank(),isolated:true}))
+  }
+  if(['space','deleteSpace'].includes(action))Desk.reset()
+  else if(['new','close','tab','back','next','reload','undo','visit','along','dismiss','clearData','stop'].includes(action))Desk.guard()
   const t = active(),
     s = space(),
     r = runtime(t)
@@ -861,6 +898,8 @@ document.addEventListener('submit', (e) => {
       split = active().id
       space().current = t.id
     }
+    Desk.guard()
+    Desk.record(toUrl(v))
     openUrl(v, t)
   }
 })
@@ -885,6 +924,11 @@ document.addEventListener('input', (e) => {
 })
 document.addEventListener('change', (e) => {
   const f = e.target
+  if (f.id === 'httpsOnly') {
+    state.httpsOnly=f.checked
+    post('httpsOnly',{on:f.checked})
+    save()
+  }
   if (f.id === 'peer') {
     const d = session(active())
     d.second = f.value
@@ -965,6 +1009,7 @@ function passages(text) {
 function receive(e) {
   const m = e.data,
     t = lookup(m.id)
+  if (Desk.receive(m))return
   if (m.message) {
     if (m.type === 'download')
       downloadLog = [m.message, ...downloadLog.slice(0, 49)]
@@ -974,6 +1019,7 @@ function receive(e) {
   }
   if (!t) return
   const r = runtime(t)
+  if(Number.isInteger(m.revision))r.revision=m.revision
   if (m.type === 'searchAnswer') {
     if (r.find?.ticket && r.find.ticket === m.ticket && m.url === t.url)
       askDone(t, r.find, m.body, m.error)
@@ -1001,7 +1047,7 @@ function receive(e) {
       return
     case 'blocked':
       r.loading = false
-      notify('Only HTTP and HTTPS pages can open here.')
+      notify((t.isolated||state.httpsOnly)?'HTTPS is required for this tab.':'Only HTTP and HTTPS pages can open here.')
       break
     case 'failed':
       r.error = m.reason
@@ -1112,6 +1158,7 @@ if (requestedSearch) {
   history.replaceState(null, '', location.pathname)
   addTab(searchBase + encodeURIComponent(requestedSearch.slice(0, 500)))
 } else draw()
+if(recovered)notify('Recovered your last saved session.')
 if (!host && parent !== window)
   window.addEventListener('message', (e) => {
     if (

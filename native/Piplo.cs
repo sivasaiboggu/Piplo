@@ -106,7 +106,7 @@ internal partial class Piplo : Form {
         public int count,frames;
         public bool scheduled;
         public HashSet<string> domains=new HashSet<string>();
-        public bool ready, shown, loading, isolated;
+        public bool ready, shown, loading, isolated, httpsOnly;
         public int revision;
         public ulong navigation;
         public CoreWebView2 core { get { return view.CoreWebView2; } }
@@ -115,7 +115,7 @@ internal partial class Piplo : Form {
     public class Request {
         public string op, id, url, model, prompt, second, secondUrl, ticket, excerpts;
         public double x,y,w,h,scale;
-        public bool on,strict,isolated,approved;
+        public bool on,strict,isolated,approved,httpsOnly;
         public string key,field,value;
         public int revision;
     }
@@ -185,8 +185,8 @@ internal partial class Piplo : Form {
         var c=p.core;
         Send(new {type,id,revision=p.revision,url=c.Source,title=c.DocumentTitle,back=c.CanGoBack,next=c.CanGoForward,muted=c.IsMuted});
     }
-    async void Open(string id, string url,bool isolated){
-        var p=new Page{wanted=url,isolated=isolated};
+    async void Open(string id, string url,bool isolated,bool httpsOnly=false){
+        var p=new Page{wanted=url,isolated=isolated,httpsOnly=httpsOnly};
         pages[id]=p;
         Controls.Add(p.view);
         try{
@@ -230,7 +230,7 @@ internal partial class Piplo : Form {
             };
             c.DOMContentLoaded+=(s,e)=>HideSlots(p);
             c.NavigationStarting+=(s,e)=>{
-                if(!Safe(e.Uri)||(p.isolated&&!Https(e.Uri))){e.Cancel=true; Send(new {type="blocked",id});return;}
+                if(!Safe(e.Uri)||((p.isolated||p.httpsOnly)&&!Https(e.Uri))){e.Cancel=true; Send(new {type="blocked",id});return;}
                 p.loading=true;p.revision++;p.navigation=e.NavigationId;
                 p.site=new Uri(e.Uri).IdnHost.TrimEnd('.');
                 p.frames=0;
@@ -280,6 +280,10 @@ internal partial class Piplo : Form {
         if(a.op=="update"||a.op=="plan"||a.op=="memoryAsk"||a.op=="gemini"){
             Workbench(a);return;
         }
+        if(a.op=="httpsOnly"){
+            foreach(var tab in pages.Values)tab.httpsOnly=a.on;
+            return;
+        }
         if(a.op=="private"){
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Application.ExecutablePath,"--private"){UseShellExecute=false});
             return;
@@ -295,7 +299,7 @@ internal partial class Piplo : Form {
         }
         Page p;
         if(a.op=="navigate"&&Safe(a.url)){
-            if(!pages.TryGetValue(a.id,out p)){Open(a.id,a.url,a.isolated);return;}
+            if(!pages.TryGetValue(a.id,out p)){Open(a.id,a.url,a.isolated,a.httpsOnly);return;}
             p.wanted=a.url;
             if(p.ready)p.core.Navigate(a.url);
             return;

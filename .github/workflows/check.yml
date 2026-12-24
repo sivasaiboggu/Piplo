@@ -30,7 +30,7 @@ jobs:
           $env:CHROME = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
           python tests/verify.py
           if ($LASTEXITCODE) { exit 1 }
-          if (Test-Path tests/workbench.py) { python tests/workbench.py }
+          python tests/workbench.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Piplo-x64-unsigned-evaluation
@@ -39,3 +39,8 @@ jobs:
             web/SHA256.txt
             web/SIGNER.txt
           if-no-files-found: error
+
+      - name: Run a real local model on the fixture
+        if: github.event_name == 'workflow_dispatch' || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[test-ollama]'))
+        shell: pwsh
+        run: ./tests/ollama.ps1
