@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' https://api.mwmbl.org https://en.wikipedia.org https://api.github.com https://openlibrary.org;object-src 'none';base-uri 'none';form-action 'none'"
+    />
+    <title>Piplo</title>
+    <link rel="icon" href="assets/pip.svg" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="search.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="research.js"></script>
+    <script defer src="privacy.js"></script>
+    <script defer src="search.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="pip.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="side" aria-label="Tabs"></aside>
+      <main>
+        <header id="bar"></header>
+        <div id="desk">
+          <section id="panes"></section>
+          <aside id="drawer"></aside>
+        </div>
+      </main>
+    </div>
+    <div id="toast" role="status"></div>
+    <dialog id="confirm">
+      <form method="dialog">
+        <h2></h2>
+        <p></p>
+        <footer>
+          <button value="cancel">Cancel</button
+          ><button class="dark" value="yes">Confirm</button>
+        </footer>
+      </form>
+    </dialog>
+  </body>
+</html>

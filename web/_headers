@@ -1,0 +1,17 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://api.mwmbl.org https://en.wikipedia.org https://api.github.com https://openlibrary.org; img-src 'self' data:; object-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'
+/Piplo-Setup.exe
+  Content-Disposition: attachment; filename="Piplo-Setup.exe"
+  Content-Type: application/octet-stream
+  Cache-Control: no-cache
+/SHA256.txt
+  Cache-Control: no-cache
+/README.md
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-cache
+/app/filters/*
+  Cache-Control: no-cache

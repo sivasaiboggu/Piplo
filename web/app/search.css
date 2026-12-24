@@ -1,0 +1,206 @@
+.results {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  font-size: 15px;
+}
+.resultInner {
+  max-width: 795px;
+  margin: 0 auto;
+  padding: clamp(19px, 4vw, 54px) clamp(16px, 4vw, 44px) 90px;
+  overflow-wrap: anywhere;
+}
+.findBrand {
+  font: 34px/1.15 SerifP;
+  letter-spacing: -0.035em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 19px;
+}
+.findBrand .pip {
+  width: 37px;
+}
+.results form {
+  border: 1px solid var(--edge);
+  padding: 5px 7px 5px 15px;
+  gap: 10px;
+  border-radius: 13px;
+  background: var(--page);
+}
+.results form:focus-within {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.results input {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  outline: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  width: 0;
+}
+.results button {
+  min-height: 36px;
+  color: var(--accent);
+  font-weight: 520;
+}
+.results form button {
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+}
+.findFilters,
+.findTools,
+.briefHead {
+  display: flex;
+  gap: clamp(13px, 3vw, 27px);
+  align-items: center;
+  font-size: 14px;
+}
+.findFilters {
+  border-bottom: 1px solid var(--edge);
+  margin: 8px 0;
+  overflow: auto;
+}
+.findFilters button {
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+  height: 44px;
+}
+.findFilters [aria-pressed='true'] {
+  border-color: currentColor;
+  color: var(--accent);
+}
+.findTools {
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0;
+}
+.briefBox {
+  padding: 18px 20px;
+  background: var(--ui);
+  border-radius: 14px;
+  margin-bottom: 26px;
+}
+.briefBox p,
+.hit p {
+  margin: 6px 0;
+  line-height: 1.58;
+}
+.briefBox p button {
+  min-height: 0;
+}
+.briefHead {
+  gap: 8px;
+  color: var(--accent);
+}
+.briefBox form {
+  margin-top: 15px;
+}
+.briefBox form button {
+  font-size: 14px;
+}
+.briefBox small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 11px;
+  line-height: 1.5;
+}
+.answer {
+  white-space: pre-wrap;
+}
+.hit {
+  margin: 24px 0;
+}
+.hitHost {
+  font-size: 13px;
+  color: var(--muted);
+}
+.hit button {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  text-align: left;
+  font-weight: 530;
+  padding: 5px 0;
+  min-height: 0;
+}
+.hit p {
+  margin: 0;
+}
+.hit button:hover,
+.findTools button:hover,
+.findAction:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.waiting {
+  padding: 16px 0;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waiting:before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--edge);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    margin-right: 10px;
+    animation: piploLoad 0.7s linear infinite;
+  }
+  @keyframes piploLoad {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (max-width: 580px) {
+  .resultInner {
+    padding: 18px 13px 50px;
+  }
+  .briefBox {
+    padding: 13px;
+  }
+  .results {
+    font-size: 14px;
+  }
+  .findFilters {
+    font-size: 13px;
+  }
+  .findBrand {
+    font-size: 30px;
+  }
+  .hit button {
+    font-size: 19px;
+  }
+}
+
+.hit button {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  display: inline;
+  text-align: left;
+}
+.briefBox p button {
+  padding: 0 3px;
+  font-size: inherit;
+}
+.findTools button {
+  padding: 5px;
+}
+.findFilters {
+  gap: clamp(9px, 2vw, 22px);
+}
+.findFilters button {
+  padding: 6px 3px;
+}

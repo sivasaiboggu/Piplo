@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piplo — Browser guide</title>
+<meta name="description" content="Install Piplo for Windows, adjust ad blocking, read and compare articles, and build from source.">
+<link rel="icon" href="../app/assets/pip.svg">
+<link rel="stylesheet" href="../app/base.css">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body id="top">
+<header><a class="logo" href="../"><span class="pip"></span>piplo</a><a href="../app/">Open web preview <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></header>
+<div class="page">
+<nav aria-label="Guide sections"><a href="#top">Browser guide</a><a href="#piplo-search">Piplo Search</a><a href="#install-or-update">Install or update</a><a href="#protection">Protection</a><a href="#reading-and-research">Reading and research</a><a href="#spaces-and-privacy">Spaces and privacy</a><a href="#keyboard-shortcuts">Keyboard shortcuts</a><a href="#web-preview">Web preview</a><a href="#build-and-test">Build and test</a><a href="#preview-limits-and-credits">Preview limits and credits</a></nav>
+<main><h1>Piplo Browser</h1>
+<p>Search inside Piplo, compare two pages and save the sources behind an answer. Built for Windows with vertical tabs, a local notebook and built-in ad and tracker filtering.</p>
+<p class="links"><a href="https://getpiplo.pages.dev/Piplo-Setup.exe">Download for Windows</a><a href="https://getpiplo.pages.dev/app/">Try the web preview</a><a href="https://getpiplo.pages.dev/SHA256.txt">Installer checksum</a></p>
+<p><strong>Preview 0.4 · 24 December 2026</strong><br>Windows 10 or 11, x64. This evaluation release has a self-signed development signature. Windows may show an unknown publisher warning. Installation and live browsing still need testing on Windows.</p>
+<h2 id="piplo-search">Piplo Search</h2>
+<p>Type in the address bar or the new tab search field. Results appear <strong>inside your Piplo tab</strong>. Plain searches use Piplo by default, including when upgrading a previous Google configuration. You can select another engine in Settings. Enter a full web address to visit a site directly.</p>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Where the query goes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Web</td>
+<td>Mwmbl and English Wikipedia</td>
+</tr>
+<tr>
+<td>Wikipedia</td>
+<td>English Wikipedia only</td>
+</tr>
+<tr>
+<td>Code</td>
+<td>GitHub public repositories</td>
+</tr>
+<tr>
+<td>Books</td>
+<td>Open Library</td>
+</tr>
+</tbody></table>
+<p>Piplo requests results directly from the selected providers without sending browser cookies. They receive the query and connection information. If one Web provider fails, you can keep using the other provider’s results. Try another collection if a query returns few matches. Website links open in new Piplo tabs on Windows and in separate browser tabs in the web preview.</p>
+<p><strong>Ask AI</strong> sends a question and up to eight numbered snippets to your configured local Ollama model on Windows. In the web preview, the interface can use an already available on-device browser language model. If unavailable, it labels a matching source passage instead. The initial excerpt comes directly from a result. Check citations before relying on an answer.</p>
+<p><strong>Save sources</strong> keeps the links and any generated answer together in your current notebook. Bookmarks and history keep the search URL. Restoring the tab after closure lets you decide when to run the search again.</p>
+<h2 id="install-or-update">Install or update</h2>
+<ol>
+<li>Check for .NET Framework 4.8 and the <a href="https://developer.microsoft.com/microsoft-edge/webview2/">Microsoft Edge WebView2 Evergreen Runtime</a>.</li>
+<li>Download the installer above. In PowerShell, run the following command from the download folder and compare the result to the published SHA-256. If they differ, discard the file.</li>
+<li>Close any running copy of Piplo. If you trust the download, run the installer for your Windows account. Windows may display an unknown publisher warning.</li>
+</ol>
+<pre><code class="language-powershell">Get-FileHash .\Piplo-Setup.exe -Algorithm SHA256
+</code></pre>
+<p>The installer and Piplo.exe carry SHA-256 Authenticode signatures from the same self-signed development certificate. The <a href="https://getpiplo.pages.dev/SIGNER.txt">certificate fingerprint</a> identifies the preview key. These signatures have no publicly trusted publisher verification or trusted timestamp. Do not add the certificate to Windows trust stores. The checksum detects a mismatch but cannot establish publisher identity. For evaluation, use a separate Windows profile and avoid sensitive accounts.</p>
+<h2 id="protection">Protection</h2>
+<p>Open a website in Piplo for Windows and select the <strong>shield</strong>. The counter resets on navigation. Embedded frames are included in the total. Expand <strong>Blocked hosts</strong> to see up to 40 distinct hosts.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Standard</td>
+<td>Blocks listed resources and embedded frames on unrelated sites. This is the default.</td>
+</tr>
+<tr>
+<td>Strict</td>
+<td>Adds rules that hide common ad containers, including slots inserted after the page loads.</td>
+</tr>
+<tr>
+<td>Paused</td>
+<td>Allows requests on this host. Choose Resume or a protection mode to turn filtering back on.</td>
+</tr>
+</tbody></table>
+<p><strong>If part of a page disappears</strong>, return to Standard first. If a sign-in or checkout still fails, try pausing for that site. Changes reload the active tab and apply to future requests on the same host in this window. Close the window to reset exceptions.</p>
+<p>The release includes <strong>103,306 distinct domain rules</strong>. Direct visits remain available. Ads served with the site’s own content, sponsored posts and some video ads can still appear. The domain checker reports list membership only. A missing match tells you nothing about the safety of a site.</p>
+<p>Piplo ships a fixed snapshot with each release. Updating the browser manually also installs the bundled list. There is no background subscription.</p>
+<h2 id="reading-and-research">Reading and research</h2>
+<ol>
+<li>Open an article. Select the <strong>book</strong> to see plain text, then use the minus and plus controls to change its size. Choose <strong>Close reader</strong> to return. Complex layouts may lose some text or formatting.</li>
+<li>Open a second source and select <strong>Split view</strong>. Click a pane to make it active. Select the split control again to return to one page.</li>
+<li>Select text or open <strong>Research</strong> on the page. Use <strong>Compare with</strong> for a second tab. Piplo ranks sentences by recurring terms and keeps the source links when you save passages to notes.</li>
+<li>Use <strong>Privacy → Clean a link</strong> before sharing. Check the result on signed or time-limited URLs.</li>
+</ol>
+<p><strong>Optional local Q&amp;A</strong> uses Ollama on Windows. Run a local model, enter its installed name in Settings, then ask a question in Research. Leave the name blank to disable Q&amp;A. A request sends the question and up to 18,000 characters of page text to <code>127.0.0.1:11434</code>, or up to 9,000 characters per page for a comparison. Use a model you trust, avoid cloud-backed models for private content and check answers against the original pages.</p>
+<h2 id="spaces-and-privacy">Spaces and privacy</h2>
+<p>Each space keeps its own tabs, notes and tasks. Use the space selector to switch projects. Bookmarks, history and website sign-ins are shared. Searches go to the provider you choose in Settings.</p>
+<p><strong>Private windows</strong> use a separate WebView2 InPrivate session and skip saving the interface’s tabs, notes and history. Downloads and files you export remain on disk. Sites and network providers may still see your activity.</p>
+<p><strong>Storage</strong> lives in <code>%LOCALAPPDATA%\Piplo\Data</code>. Uninstalling through Windows Settings leaves user data in place. Only remove that directory if you intend to erase the profile.</p>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Focus the address bar</td>
+<td>Ctrl + L</td>
+</tr>
+<tr>
+<td>Open or close a tab</td>
+<td>Ctrl + T or Ctrl + W</td>
+</tr>
+<tr>
+<td>Reopen a closed tab</td>
+<td>Ctrl + Shift + T</td>
+</tr>
+<tr>
+<td>Next or previous tab</td>
+<td>Ctrl + Tab or Ctrl + Shift + Tab</td>
+</tr>
+<tr>
+<td>Reload or bookmark</td>
+<td>Ctrl + R or Ctrl + D</td>
+</tr>
+<tr>
+<td>Toggle sidebar or open notes</td>
+<td>Ctrl + B or Ctrl + K</td>
+</tr>
+<tr>
+<td>Show history or downloads</td>
+<td>Ctrl + H or Ctrl + J</td>
+</tr>
+</tbody></table>
+<h2 id="web-preview">Web preview</h2>
+<p>The <a href="https://getpiplo.pages.dev/app/">interactive preview</a> runs in your current browser. <a href="https://getpiplo.pages.dev/app/?q=solar%20system">Try an in-tab search</a>. Try spaces, tasks, notes, the focus timer, domain lookup and link cleanup. Paste text into Research to compare sources. External websites open in separate tabs. Request blocking, private windows, reader extraction and the Ollama integration require the Windows app.</p>
+<p>The preview saves its own state in the current browser. Clearing site data removes it. It does not sync with the desktop app.</p>
+<h2 id="build-and-test">Build and test</h2>
+<p>The Windows host in <code>native/Piplo.cs</code> runs the local interface and remote pages in separate WebView2 controls. Web messaging is disabled for remote pages. The shared interface lives in <code>web/app</code>. The product site and this guide are static files.</p>
+<p><strong>Windows build</strong> requires the .NET Framework compiler, PowerShell and NSIS 3. Run the command below from the source root. The script verifies the pinned WebView2 SDK 1.0.3537.50 package, builds the x64 host, then writes the installer and checksum under <code>web</code>.</p>
+<pre><code class="language-powershell">.\build.ps1
+</code></pre>
+<p><strong>Signing your own build</strong> is optional. Set the PIPLO_SIGNING_THUMBPRINT environment variable to a code-signing certificate in the current user’s Windows certificate store and PIPLO_TIMESTAMP_URL to your provider’s timestamp URL. The script signs and verifies both executables with the Windows SDK SignTool. Without those settings, local builds remain unsigned. Keep keys and credentials out of the repository.</p>
+<p><strong>Local preview</strong> uses Python 3. Open the loopback address on port 8000 after starting the server.</p>
+<pre><code class="language-sh">python -m http.server 8000 --bind 127.0.0.1 --directory web
+</code></pre>
+<p><strong>Browser tests</strong> start their own server. Set CHROME to an existing Chromium executable or AXE to a local axe-core script to customize the run. Screenshots go to the directory set by QA_DIR, which defaults to <code>qa</code>.</p>
+<pre><code class="language-sh">python -m pip install playwright
+python -m playwright install chromium
+python tests/verify.py
+</code></pre>
+<p><strong>Release checks</strong> are documented in VERIFICATION.md in the source package. The published installer was cross-compiled with Mono and NSIS. The Windows build script, native network interception, profile isolation and Ollama integration still need a Windows test run.</p>
+<p><strong>Publishing</strong> requires a fresh installer build before uploading the contents of <code>web</code> as the Cloudflare Pages root. To rebuild the guide after editing README.md, run <code>npm ci</code> and <code>npm run docs</code> with Node.js 22 or later. No JavaScript build step is required to serve the published files.</p>
+<h2 id="preview-limits-and-credits">Preview limits and credits</h2>
+<p>This preview denies camera, microphone and location requests. Some login popups and protected video may fail. Piplo has no automatic app updater, extension catalog, cloud sync, publicly trusted signing identity or independent security audit.</p>
+<p>The filter bundle contains the unmodified <a href="https://getpiplo.pages.dev/app/filters/light.txt">HaGeZi Multi LIGHT snapshot</a> from 23 December 2026 and <a href="https://getpiplo.pages.dev/app/filters/extra.txt">18 additional domains</a>. The snapshot has 103,288 entries and is distributed under <a href="https://getpiplo.pages.dev/app/filters/COPYING.txt">GPL-3.0</a>. See the <a href="https://getpiplo.pages.dev/app/filters/NOTICE.txt">source notice</a> or <a href="https://github.com/hagezi/dns-blocklists/issues">report a list issue upstream</a>.</p>
+<p>The interface uses Inter, Instrument Serif and Lucide. Licenses are bundled in <code>web/app/licenses</code>. The installer includes the WebView2 notices. Piplo’s original bird and frosted reveal draw inspiration from <a href="https://www.aspenbrowser.com/">Aspen</a>.</p>
+<p class="links"><a href="https://getpiplo.pages.dev/">Piplo homepage</a><a href="https://getpiplo.pages.dev/guide/">Online guide</a><a href="https://getpiplo.pages.dev/README.md">Plain README</a></p>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,13 @@
+node_modules/
+artifacts/
+qa/
+screenshots/
+generated_images/
+__pycache__/
+*.pyc
+*.pfx
+*.p12
+*.pem
+*.key
+.env*
+web/Piplo-Setup.exe

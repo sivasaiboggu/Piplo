@@ -1,0 +1,10 @@
+{
+  "name": "piplo-release-docs",
+  "private": true,
+  "scripts": {
+    "docs": "node tools/docs.mjs"
+  },
+  "devDependencies": {
+    "marked": "18.4.4"
+  }
+}

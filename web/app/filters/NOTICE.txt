@@ -1,0 +1,8 @@
+HaGeZi Multi LIGHT
+Unmodified domain data from https://github.com/hagezi/dns-blocklists
+Source file https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/light-onlydomains.txt
+Snapshot 2026.1223.2302.45, 23 December 2026
+SHA-256 77d5fbfcb312505c129dbd1a5eed9d21216ea64e2e4105df8769fa1b11625695
+This data file is distributed separately under GPL-3.0. See COPYING.txt in this directory.
+The original editable source is light.txt in this directory. All original comments are retained.
+Report incorrect entries at https://github.com/hagezi/dns-blocklists/issues
