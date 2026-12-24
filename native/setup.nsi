@@ -10,7 +10,7 @@ SetCompressor /SOLID lzma
 !define MUI_UNICON "Piplo.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Welcome to Piplo"
-!define MUI_WELCOMEPAGE_TEXT "Install Piplo Browser 0.4 for your Windows account.$\r$\n$\r$\nThis preview needs .NET Framework 4.8 and Microsoft Edge WebView2 Evergreen Runtime. Close any running copy of Piplo before upgrading."
+!define MUI_WELCOMEPAGE_TEXT "Install Piplo Browser 0.5 for your Windows account.$\r$\n$\r$\nThis preview needs .NET Framework 4.8 and Microsoft Edge WebView2 Evergreen Runtime. Close any running copy of Piplo before upgrading."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Piplo.exe"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -42,7 +42,7 @@ Section
  CreateShortCut "$DESKTOP\Piplo.lnk" "$INSTDIR\Piplo.exe"
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  WriteRegStr HKCU "${ARP}" "DisplayName" "Piplo Browser"
- WriteRegStr HKCU "${ARP}" "DisplayVersion" "0.4.0"
+ WriteRegStr HKCU "${ARP}" "DisplayVersion" "0.5.0"
  WriteRegStr HKCU "${ARP}" "DisplayIcon" "$INSTDIR\Piplo.exe"
  WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

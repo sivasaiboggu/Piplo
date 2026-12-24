@@ -1,0 +1,41 @@
+name: Piplo Windows
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: piplo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Ensure NSIS is available
+        shell: powershell
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+      - name: Build pinned SDK and x64 installer
+        shell: powershell
+        run: ./build.ps1
+      - name: Exercise actual WebView2 and all filter rules
+        shell: powershell
+        run: ./tests/windows.ps1
+      - name: Test browser interface and installer delivery
+        shell: pwsh
+        run: |
+          python -m pip install playwright
+          $env:CHROME = "${env:ProgramFiles}\Google\Chrome\Application\chrome.exe"
+          python tests/verify.py
+          if ($LASTEXITCODE) { exit 1 }
+          if (Test-Path tests/workbench.py) { python tests/workbench.py }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Piplo-x64-unsigned-evaluation
+          path: |
+            web/Piplo-Setup.exe
+            web/SHA256.txt
+            web/SIGNER.txt
+          if-no-files-found: error
